@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ferro.pure-black",
+	"version": "0.1.0",
+	"title": "Pure black",
+	"description": "Pure black in dark mode: the page's backgrounds and its terminals' backgrounds are #000000."
+}

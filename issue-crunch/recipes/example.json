@@ -1,0 +1,16 @@
+{
+	"repo": "acme/example",
+	"machine": "build-machine",
+	"repository": "/code/example",
+	"worktrees": "/code/worktrees/example",
+	"atOnce": 1,
+	"setup": [
+		"#!/bin/sh",
+		"# Prepares a git worktree for a coding agent. Run as: sh -e SCRIPT, in the worktree.",
+		"set -e",
+		"cd \"$CRUNCH_WORKTREE\"",
+		"npm ci"
+	],
+	"checks": ["Run everything from the worktree's root:", "1. npm run check", "2. npm test"],
+	"notes": ["- Keep each pull request to one issue."]
+}

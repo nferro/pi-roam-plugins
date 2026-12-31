@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ferro.minimax-images",
+	"version": "0.1.0",
+	"title": "MiniMax Images",
+	"description": "Generates images with MiniMax H3 Image through Pi's MiniMax login: a model provider for the M Plan's image models, used by generate_images."
+}

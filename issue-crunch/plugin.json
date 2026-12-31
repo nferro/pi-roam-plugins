@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "ferro.issue-crunch",
+	"version": "0.7.1",
+	"title": "Issue Crunch",
+	"description": "Tracks a project's GitHub issues, pull requests and CI on a live board, has agents triage and build the issues and review the pull requests, merges those you approve, cleans up after them, and has an agent that answers questions about all of it."
+}

@@ -1,0 +1,456 @@
+/* The board view: one readable column that scrolls in its pane, its lists framed, each row a title over a quiet line. */
+.board {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow-y: auto;
+	container-type: inline-size;
+	color: var(--semantic-color-text-primary);
+}
+
+.column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-large);
+	flex: 1 0 auto;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 52rem;
+	margin-inline: auto;
+	padding: var(--semantic-dimension-space-padding-large);
+	padding-bottom: calc(
+		var(--semantic-dimension-space-padding-x-large) +
+		var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+	);
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.title {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.listHead {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+}
+
+.count,
+.number {
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.quiet {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.problem {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-medium);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary-warning);
+}
+
+.frozen {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-medium);
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-secondary-warning);
+}
+
+/* The same line while nothing is held back: there to be read, and no warning. */
+.open {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+}
+
+.frozen p,
+.open p {
+	margin: 0;
+	/* Beside the button while there is room for a line of words, else above it. */
+	flex-basis: 16rem;
+}
+
+.rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+.rows[data-urgent] {
+	border-color: var(--semantic-color-border-primary);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-medium);
+	padding: var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-medium);
+}
+
+/* A row an agent is at says more than one line: its stage stays beside the title. */
+.row[data-build] {
+	align-items: flex-start;
+}
+
+.row + .row {
+	border-top: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+.result {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-medium);
+	overflow-wrap: anywhere;
+}
+
+.result + .result {
+	border-top: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+}
+
+.result p {
+	margin: 0;
+}
+
+.finding {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+/* A person's own verdict, filled in below the ones it replaces. */
+.own {
+	padding: var(--semantic-dimension-space-padding-medium);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+/* An agent's words, and a comment as it is posted: its line ends count. */
+.evidence,
+.comment {
+	white-space: pre-wrap;
+}
+
+.pickBar {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-medium) var(--semantic-dimension-space-padding-large);
+	padding-bottom: calc(
+		var(--semantic-dimension-space-padding-medium) +
+		var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+	);
+	border-top: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-primary);
+	background: var(--semantic-color-background-surface);
+}
+
+.body {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+.stage {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.body form,
+.body .problem,
+.body .controls {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+/* An agent's words: its line ends count. */
+.said {
+	margin: var(--semantic-dimension-space-gap-x-small) 0 0;
+	white-space: pre-wrap;
+}
+
+.said p,
+.said ul {
+	margin: 0;
+}
+
+.said ul {
+	padding-inline-start: calc(2 * var(--semantic-dimension-space-padding-large));
+}
+
+/* What a reviewer found, set off from what the pull request says of itself. */
+.review,
+.question {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
+}
+
+.review {
+	padding-inline-start: var(--semantic-dimension-space-padding-medium);
+	border-inline-start: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-border-secondary);
+}
+
+.review + .said {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+.review p,
+.question p {
+	margin: 0;
+}
+
+.review ul,
+.question ul {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin: 0;
+	padding-inline-start: calc(1.5 * var(--semantic-dimension-space-padding-large));
+}
+
+/* The one thing asked, before a merge. */
+.question {
+	flex-basis: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	padding: var(--semantic-dimension-space-padding-medium);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-primary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}
+
+.question legend {
+	padding: 0 var(--semantic-dimension-space-padding-x-small);
+	font: var(--semantic-typography-ui-primary);
+	overflow-wrap: anywhere;
+}
+
+/* Why something is still on a machine, a reason to a line. */
+.why,
+.names {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.why {
+	gap: var(--semantic-dimension-space-gap-x-small);
+	margin-block-start: var(--semantic-dimension-space-gap-x-small);
+}
+
+/* Files and commits, as a repository calls them. */
+.names {
+	padding-inline-start: var(--semantic-dimension-space-padding-medium);
+	border-inline-start: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-border-secondary);
+	font: var(--semantic-typography-code-secondary);
+	overflow-wrap: anywhere;
+}
+
+.question .why,
+.question .names {
+	gap: 0;
+	padding-inline-start: 0;
+}
+
+.question .why {
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.question .names {
+	padding-inline-start: var(--semantic-dimension-space-padding-medium);
+}
+
+/* What a list is for, above its rows. */
+.hint {
+	margin: var(--semantic-dimension-space-gap-x-small) 0 var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* The file and line of a finding. */
+.where {
+	font: var(--semantic-typography-code-secondary);
+}
+
+/* A line that shows more on a press. */
+.more {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	min-height: var(--semantic-dimension-size-large);
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: start;
+}
+
+.more:hover {
+	color: var(--semantic-color-text-primary);
+}
+
+.more:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+
+/* The same where it is in the open. */
+.unfolded {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+}
+
+/* The end of what a command said, kept to a few lines. */
+.output {
+	max-height: 12rem;
+	margin: var(--semantic-dimension-space-gap-small) 0 0;
+	padding: var(--semantic-dimension-space-padding-small);
+	overflow: auto;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	font: var(--semantic-typography-code-secondary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Where coding agents work, in the Settings. */
+.place {
+	margin-block-start: var(--semantic-dimension-space-gap-medium);
+}
+
+/* A path or a script a person types. */
+.typed {
+	font: var(--semantic-typography-code-primary);
+}
+
+.link {
+	text-decoration: none;
+}
+
+.link:hover {
+	text-decoration: underline;
+}
+
+.folds {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.foldHead {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.fold .rows {
+	margin-top: var(--semantic-dimension-space-gap-x-small);
+}
+
+.trigger {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	width: 100%;
+	min-height: var(--semantic-dimension-size-large);
+	align-items: center;
+	padding: var(--semantic-dimension-space-padding-x-small) var(--semantic-dimension-space-padding-medium);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+	color: inherit;
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+}
+
+.fill {
+	flex: 1;
+}
+
+.arrow {
+	flex: none;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.trigger[data-panel-open] .arrow,
+.more[data-panel-open] .arrow {
+	transform: rotate(90deg);
+}
+
+.trigger:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.trigger:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-ring) solid var(--semantic-color-focus-ring);
+}
+
+.progress {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	margin-block-end: var(--semantic-dimension-space-gap-small);
+}
+
+.bar {
+	flex: 1;
+	max-width: 16rem;
+	height: var(--semantic-dimension-size-xxx-small);
+	accent-color: var(--semantic-color-text-primary);
+}
+
+@container (max-width: 30rem) {
+	.row {
+		flex-wrap: wrap;
+		align-items: flex-start;
+		row-gap: var(--semantic-dimension-space-gap-x-small);
+	}
+
+	/* Under the title, on a line of its own. */
+	.stage {
+		flex-basis: 100%;
+	}
+
+	/* Above it, where a form or buttons would come in between. */
+	.row[data-build] .stage {
+		order: -1;
+	}
+}

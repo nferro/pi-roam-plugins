@@ -1,0 +1,44 @@
+/*
+ * Pure black in dark mode: the "Pure Black" theme is a pure black
+ * background with libghostty's defaults for everything else, and this is that background for Pi Roam's page.
+ *
+ * The brand's tokens paint the dark page in two greys: the canvas (`graphite-880`, #1b1b1b) under the transcript, the
+ * frames and the sheets, and the surface (`graphite-900`, #141414) under tab bands, headers and a drawer beside a
+ * modal. Both go to #000000 here, so a panel and the page around it are one black and only borders tell them apart.
+ * The fills (a button, an input, a tile) keep their greys: they are things on the page, and they have to stay visible
+ * on it. Light mode is untouched.
+ *
+ * The two selectors are the brand's own, for the person's choice of dark and for the device's dark scheme when the
+ * person chose System. A plugin's stylesheet is linked after `/tokens.css`, so the same selectors win.
+ */
+:root[data-color-scheme="dark"] {
+	--semantic-color-background-canvas: #000000;
+	--semantic-color-background-surface: #000000;
+	--semantic-color-background-media: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme]) {
+		--semantic-color-background-canvas: #000000;
+		--semantic-color-background-surface: #000000;
+		--semantic-color-background-media: #000000;
+	}
+}
+
+/*
+ * A terminal's selection in dark mode: Ghostty's default, which the theme leaves alone. libghostty draws the
+ * selected text in the window's background on its foreground, black on white, whatever colours the text has; the
+ * terminals plugin paints only the selection's background (`--term-selection`) and leaves the text its own colours.
+ * This says both, over the plugin's rule, wherever the page is dark: on the Pure Black palette and on any other.
+ */
+:root[data-color-scheme="dark"] [data-terminal-screen] ::selection {
+	background: #ffffff;
+	color: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-color-scheme]) [data-terminal-screen] ::selection {
+		background: #ffffff;
+		color: #000000;
+	}
+}
