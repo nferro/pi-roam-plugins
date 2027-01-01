@@ -9,10 +9,10 @@ import {
 	idOf,
 	invalid,
 	type JsonValue,
-	PI_WORKSPACE,
 	type PiRoamPrincipal,
 	ThingsList,
 	untilAborted,
+	type WorkspaceId,
 } from "@earendil-works/pi-roam/v1";
 import {
 	DEFAULT_PROMPT_CACHE,
@@ -58,18 +58,21 @@ const MiniMaxImagesRows = minimaxImagesPlugin.local("model-rows", {
 	members: { rows: ModelRows },
 });
 
-/** Where the MiniMax provider must live for this one to use its login: at Pi's top level, beside this one. */
-const LOGIN_LIST = { workspace: PI_WORKSPACE, kind: MINIMAX_KIND, from: "here" } as const;
+/**
+ * Pi's MiniMax providers as seen from `workspace`, by whoever asks: only those that reach it, nearest last. Never asked
+ * of Pi's root: a session's agents have no role there, and an object that can't be made for them is never held.
+ */
+const loginsAt = (workspace: WorkspaceId) => ({ workspace, kind: MINIMAX_KIND, from: "" }) as const;
 
 export default defineFacet((host, self) => {
 	host.serve(MiniMaxImagesRows, (_params, object) => ({ rows: modelRows(object, constant(NO_MODELS)) }));
 	thingServer(host, MiniMaxImages, {
 		values: [PromptCacheValue],
-		implement: ({ thing, self: object }) => {
+		implement: ({ thing, workspace, self: object }) => {
 			const promptCache = PromptCacheValue.at(object, thing);
-			// Whether Pi has a MiniMax provider at its top level, followed for the status line: a plain member may not
+			// Whether a MiniMax provider reaches this place, followed for the status line: a plain member may not
 			// read a list itself, so a live routine follows it and writes what `info` reads.
-			const logins = object.get(ThingsList, LOGIN_LIST);
+			const logins = object.get(ThingsList, loginsAt(workspace));
 			const status = object.writable<"signedIn" | "signInAgain">("signInAgain");
 			object.onLive(async (context) => {
 				const list = await logins.list.watch(context);
@@ -99,15 +102,22 @@ export default defineFacet((host, self) => {
 				// Read whole: no chat model.
 				models: object.list("models", object.get(MiniMaxImagesRows, {}).rows).value,
 				authorize: async (_args, ctx): Promise<RequestAuth> => {
-					const login = await miniMaxLogin(ctx);
-					const held = await asProvider({ workspace: PI_WORKSPACE, thing: login }, ctx);
+					const login = await miniMaxLogin(workspace, ctx);
+					const held = await asProvider({ workspace, thing: login }, ctx);
 					try {
 						const authorize = held.authorize;
 						if (authorize === undefined) throw refusal("notShared");
 						return await authorize({}, ctx);
 					} catch (error) {
-						// A MiniMax provider with a configuration of its own answers only a request naming its model.
-						if (error instanceof Error && error.message.includes("needs-model")) throw refusal("needsModel");
+						// A MiniMax provider with a configuration of its own answers only a request naming its model
+						// (`pi.providers.needs-model`): then its key is not shared, and this provider says so.
+						const code = (error as { readonly code?: unknown }).code;
+						if (
+							code === "pi.providers.needs-model" ||
+							(error instanceof Error && error.message.includes("needs-model"))
+						) {
+							throw refusal("needsModel");
+						}
 						throw error;
 					} finally {
 						held.release();
@@ -139,9 +149,9 @@ export const MINIMAX_MODEL_DEFINITIONS: ModelDefinitionSource = {
 	typed: async () => MINIMAX_TYPED,
 };
 
-/** The MiniMax provider at Pi's top level whose login a request takes, as a model provider's id. */
-async function miniMaxLogin(ctx: Ctx<PiRoamPrincipal>) {
-	const things = await ctx.get(ThingsList, LOGIN_LIST);
+/** The MiniMax provider nearest `workspace` whose login a request takes, as a model provider's id. */
+async function miniMaxLogin(workspace: WorkspaceId, ctx: Ctx<PiRoamPrincipal>) {
+	const things = await ctx.get(ThingsList, loginsAt(workspace));
 	// The list is sent only while followed: one look, then let go.
 	const listed = await things.list.watch(ctx);
 	const row = listed.value.rows.findLast((candidate) => !candidate.hidden);

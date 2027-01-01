@@ -1,13 +1,18 @@
-// The provider on the server: one in Pi when its kind registers, no chat model, and its two image models as
-// definitions. A request's key (`authorize`, the agents' Use) is exercised in the running Pi: it takes the MiniMax
-// provider's own `authorize`, and the providers plugin isn't loaded here.
+// The provider on the server: one in Pi when its kind registers, no chat model, its two image models as definitions,
+// and held by a session's agents, who have no role at Pi's root.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { type Ctx, BACKGROUND_CONTEXT as context, type PiRoamPrincipal, until } from "@earendil-works/pi-roam/v1";
+import {
+	type Ctx,
+	BACKGROUND_CONTEXT as context,
+	type PiRoamPrincipal,
+	type SessionId,
+	until,
+} from "@earendil-works/pi-roam/v1";
 import type { ModelId } from "@earendil-works/pi-roam/v1/providers";
 import { OneThing } from "@earendil-works/pi-roam/v1/server";
-import { type KindServer, kindServer, within } from "@earendil-works/pi-roam/v1/testing";
+import { type KindServer, kindServer, refused, within } from "@earendil-works/pi-roam/v1/testing";
 import { MINIMAX_IMAGE_MODELS, MiniMaxImages } from "../contract.ts";
 import { minimaxImagesPlugin } from "../plugin.ts";
 import server, { MINIMAX_MODEL_DEFINITIONS } from "../server.ts";
@@ -62,4 +67,13 @@ it("offers its two image models as definitions, and nothing else", async () => {
 		assert.deepEqual(await MINIMAX_MODEL_DEFINITIONS.definition("" as never, model.id as ModelId, ctx), model);
 	}
 	assert.equal(await MINIMAX_MODEL_DEFINITIONS.definition("" as never, "MiniMax-M4" as ModelId, ctx), undefined);
+});
+
+it("is held by a session's agents, and refuses a key in its own words while no MiniMax login reaches them", async () => {
+	const session = "01900000-0000-7000-8000-000000000001" as SessionId;
+	const workspace = await k.workspace(session);
+	await k.holding({ kind: "worker", session }, workspace, await provider(), async (ref, held) => {
+		assert.notEqual(ref.authorize, undefined);
+		await refused(ref.authorize!({}, held), "invalid", "notSignedIn");
+	});
 });
